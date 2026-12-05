@@ -23,3 +23,12 @@ export const updateTodoSchema = {
     eventId: Joi.string().hex().length(24).optional().allow(null).min(1),
   }),
 };
+
+export const deleteManyTodosSchema = {
+  [Segments.BODY]: Joi.object({
+    ids: Joi.array()
+      .items(Joi.string().hex().length(24))
+      .min(1)
+      .required(),
+  }),
+};

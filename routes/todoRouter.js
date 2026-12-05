@@ -5,9 +5,10 @@ import {
   createTodo,
   updateTodo,
   deleteTodo,
+  deleteManyTodos,
 } from "../controllers/todoControllers.js";
 import { celebrate } from "celebrate";
-import { createTodoSchema, updateTodoSchema } from "../schemas/todoSchema.js";
+import { createTodoSchema, updateTodoSchema, deleteManyTodosSchema } from "../schemas/todoSchema.js";
 import tokenAuth from "../helpers/tokenAuth.js";
 
 const todoRouter = express.Router();
@@ -22,5 +23,6 @@ todoRouter.patch(
   updateTodo
 );
 todoRouter.delete("/:id", tokenAuth, deleteTodo);
+todoRouter.delete("/",tokenAuth, celebrate(deleteManyTodosSchema),deleteManyTodos)
 
 export default todoRouter;

@@ -161,6 +161,64 @@ async function removeTodo({ id, owner }) {
   return data;
 }
 
+
+async function removeManyTodos({ ids, owner }) {
+  // берём только задачи, которые принадлежат пользователю
+  const todos = await Todo.find({ _id: { $in: ids }, owner });
+
+  if (todos.length === 0) {
+    return null;
+  }
+
+  const deletedIds = todos.map((todo) => todo._id);
+
+  await Todo.deleteMany({ _id: { $in: deletedIds }, owner });
+
+  // группируем удалённые задачи по событиям
+  const todosByEvent = new Map();
+
+  for (const todo of todos) {
+    if (!todo.eventId) continue;
+
+    const key = todo.eventId.toString();
+
+    if (!todosByEvent.has(key)) {
+      todosByEvent.set(key, []);
+    }
+    todosByEvent.get(key).push(todo._id);
+  }
+
+  // обновляем каждое затронутое событие один раз
+  await Promise.all(
+    [...todosByEvent.entries()].map(async ([eventId, removedIds]) => {
+      await Event.updateOne(
+        { _id: eventId, owner },
+        { $pull: { todoIds: { $in: removedIds } } },
+      );
+
+      const remainingTodos = await Todo.countDocuments({ eventId, owner });
+
+      if (remainingTodos === 0) {
+        await Event.updateOne(
+          { _id: eventId, owner },
+          {
+            $set: {
+              addTask: false,
+              isCompletedTask: false,
+              description: "",
+            },
+          },
+        );
+      }
+    }),
+  );
+
+  return {
+    deletedIds,
+    deletedCount: deletedIds.length,
+  };
+}
+
 export default {
   listTodo,
   getTodoById,

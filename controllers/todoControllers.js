@@ -77,3 +77,28 @@ export const deleteTodo = async (req, res, next) => {
     next(error);
   }
 };
+
+
+
+export const deleteManyTodos = async (req, res, next) => {
+  try {
+    const { _id: userId } = req.user;
+    const { ids } = req.body;
+
+    const data = await todoServices.removeManyTodos({
+      ids: [...new Set(ids)],
+      owner: userId,
+    });
+
+    if (!data) {
+      throw httpError(404, "todos not found");
+    }
+
+    res.status(200).json({
+      message: "success",
+      data,
+    });
+  } catch (error) {
+    next(error);
+  }
+};

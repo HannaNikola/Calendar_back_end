@@ -70,3 +70,11 @@ const eventSchema = new mongoose.Schema(
 const Event = model("event", eventSchema);
 
 export default Event;
+
+
+
+
+
+
+
+
